@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mediconnect-ingress
+  namespace: mediconnect
+  annotations:
+    kubernetes.io/ingress.class: azure/application-gateway
+    appgw.ingress.kubernetes.io/ssl-redirect: "true"
+    appgw.ingress.kubernetes.io/waf-policy-for-path: /subscriptions/$(AZURE_SUBSCRIPTION_ID)/resourceGroups/mediconnect-rg/providers/Microsoft.Network/applicationGatewayWebApplicationFirewallPolicies/mediconnect-waf
+spec:
+  tls:
+    - hosts:
+        - app.mediconnect.health
+      secretName: mediconnect-tls
+  rules:
+    - host: app.mediconnect.health
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mediconnect-app
+                port:
+                  number: 3000
